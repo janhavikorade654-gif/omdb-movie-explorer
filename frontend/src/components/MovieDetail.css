@@ -1,0 +1,4 @@
+/* frontend/src/components/MovieDetail.css */
+.movie-detail { font-size:14px; }
+.movie-detail h4 { margin:0 0 8px 0; }
+.movie-detail .plot { margin-top:8px; color:#374151; }

@@ -1,28 +1,43 @@
-import { useState } from 'react';
-import axios from 'axios';
+import { useState } from "react";
 
-export default function SearchBar({ setResults, setLoading }){
-  const [q, setQ] = useState('');
-
-  async function onSearch(e){
-    e.preventDefault();
-    if(!q) return;
-    setLoading(true);
-    try {
-      const res = await axios.get(`http://localhost:4000/api/search?q=${encodeURIComponent(q)}`);
-      setResults(res.data.Search || []);
-    } catch(err){
-      console.error('Search error', err?.message || err);
-      setResults([]);
-    } finally {
-      setLoading(false);
-    }
-  }
+export default function SearchBar({ onSearch }) {
+  const [query, setQuery] = useState("");
 
   return (
-    <form onSubmit={onSearch} style={{marginBottom:20}}>
-      <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search movies..." />
-      <button type="submit">Search</button>
-    </form>
+    <div style={{
+      display: "flex",
+      justifyContent: "center",
+      marginBottom: "20px"
+    }}>
+      <input
+        type="text"
+        placeholder="Search movies..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        style={{
+          padding: "12px 18px",
+          width: "350px",
+          borderRadius: "8px",
+          border: "1px solid #ccc",
+          fontSize: "16px",
+          outline: "none",
+          marginRight: "8px"
+        }}
+      />
+      <button
+        onClick={() => onSearch(query)}
+        style={{
+          padding: "12px 20px",
+          background: "#007bff",
+          color: "white",
+          border: "none",
+          borderRadius: "8px",
+          cursor: "pointer",
+          fontSize: "16px"
+        }}
+      >
+        Search
+      </button>
+    </div>
   );
 }

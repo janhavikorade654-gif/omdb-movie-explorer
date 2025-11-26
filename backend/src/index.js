@@ -5,44 +5,49 @@ import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import searchRouter from './routes/search.js';
 import movieRouter from './routes/movie.js';
+import favoritesRouter from './routes/favorites.js';
 import config from './config.js';
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
+// Security headers
 app.use(helmet());
+
+// Allow requests from your frontend (development). origin: true allows the browser origin.
 app.use(cors({ origin: true }));
+
+// Parse JSON bodies
 app.use(express.json());
 
-// Rate limiting
+// Rate limiter (simple)
 const limiter = rateLimit({
-  windowMs: 60000, // 1 minute
+  windowMs: 60 * 1000, // 1 minute
   max: 60
 });
 app.use(limiter);
 
-// Health route
+// Health check
 app.get('/health', function (req, res) {
   res.json({ ok: true });
 });
 
-// API routes
+// Mount API routers
 app.use('/api/search', searchRouter);
 app.use('/api/movie', movieRouter);
+app.use('/api/favorites', favoritesRouter);
 
-// Root endpoint
+// Root info
 app.get('/', function (req, res) {
   res.json({
     service: 'OMDB Backend',
-    help: 'Use /api/search?q=TITLE and /api/movie/:id'
+    help: 'Use /api/search?q=TITLE, /api/movie/:id and /api/favorites'
   });
 });
 
-const port = config.port;
+const port = config.port || 4000;
 
-// Removed template string → replaced with string concatenation
 app.listen(port, function () {
   console.log('OMDB backend running on http://localhost:' + port);
 });

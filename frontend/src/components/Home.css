@@ -1,0 +1,16 @@
+/* frontend/src/components/Home.css */
+.home-wrap { max-width:1200px; margin:20px auto; padding:16px; }
+.home-header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.home-header h1 { font-size:32px; text-decoration:underline; }
+.fav-pill { background:#eef2ff; padding:6px 10px; border-radius:999px; color:#1e3a8a; font-weight:600; }
+.home-search { margin:16px 0; }
+.search-form { display:flex; gap:10px; }
+.search-input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid #e6e6e6; }
+.search-btn { padding:10px 14px; border-radius:8px; border: none; background:#2563eb; color:#fff; }
+.home-grid { display:grid; grid-template-columns: 1fr 360px; gap:20px; align-items:start; }
+.results-column { min-height:200px; }
+.side-column { display:flex; flex-direction:column; gap:12px; }
+.panel { background:#fff; border-radius:10px; padding:12px; box-shadow:0 1px 4px rgba(2,6,23,0.06); }
+.home-footer { margin-top:24px; color:var(--muted); font-size:13px; text-align:center; }
+.muted { color:var(--muted); }
+.error { color:#b91c1c; }

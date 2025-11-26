@@ -1,40 +1,51 @@
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
+// frontend/src/components/MovieDetail.jsx
+import React, { useEffect, useState } from "react";
+import "./MovieDetail.css";
 
-export default function MovieDetail(){
-  const { id } = useParams();
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+
+export default function MovieDetail({ imdbID }) {
   const [movie, setMovie] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(()=>{
-    async function load(){
-      try {
-        const res = await axios.get(`http://localhost:4000/api/movie/${id}`);
-        setMovie(res.data);
-      } catch(err){
-        console.error('Movie detail error', err?.message || err);
-      }
+  useEffect(() => {
+    if (!imdbID) {
+      setMovie(null);
+      setError("");
+      return;
     }
-    load();
-  }, [id]);
+    setLoading(true);
+    setError("");
+    setMovie(null);
+    let mounted = true;
+    fetch(`${BACKEND_URL}/api/movie/${imdbID}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return;
+        if (data?.Error) setError(data.Error);
+        else setMovie(data);
+      })
+      .catch((err) => {
+        if (mounted) setError(err.message || "Unable to load");
+      })
+      .finally(() => mounted && setLoading(false));
+    return () => { mounted = false; };
+  }, [imdbID]);
 
-  if(!movie) return <div className="container"><p>Loading...</p></div>;
-  if(movie.Response === 'False') return <div className="container"><p>{movie.Error}</p></div>;
+  if (!imdbID) return <div className="muted">Select a movie to view details.</div>;
+  if (loading) return <div className="muted">Loading details…</div>;
+  if (error) return <div className="error">{error}</div>;
+  if (!movie) return null;
 
   return (
-    <div className="container">
-      <Link to="/">← Back</Link>
-      <h1>{movie.Title} ({movie.Year})</h1>
-      <div style={{display:'flex', gap:20, alignItems:'flex-start'}}>
-        <img src={movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450'} alt={movie.Title} style={{width:300}} />
-        <div>
-          <h3>Plot</h3>
-          <p>{movie.Plot}</p>
-          <p><strong>Director:</strong> {movie.Director}</p>
-          <p><strong>Actors:</strong> {movie.Actors}</p>
-          <p><strong>IMDB Rating:</strong> {movie.imdbRating}</p>
-        </div>
-      </div>
+    <div className="movie-detail">
+      <h4>{movie.Title} {movie.Year ? `(${movie.Year})` : ""}</h4>
+      <p><strong>Genre:</strong> {movie.Genre}</p>
+      <p><strong>Director:</strong> {movie.Director}</p>
+      <p><strong>Actors:</strong> {movie.Actors}</p>
+      <p className="plot">{movie.Plot}</p>
+      <p><strong>IMDB:</strong> {movie.imdbRating} ({movie.imdbVotes})</p>
     </div>
   );
 }

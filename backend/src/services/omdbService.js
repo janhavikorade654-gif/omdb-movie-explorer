@@ -1,35 +1,52 @@
-import axios from 'axios';
+// backend/src/services/omdbService.js
+import fetch from 'node-fetch';
 import config from '../config.js';
-import cache from '../cache/cache.js';
 
-const OMDB_BASE = 'https://www.omdbapi.com/';
+// Accept either env name or config property
+const OMDB_API_KEY =
+  config.OMDB_API_KEY ??
+  config.omdbApiKey ??
+  process.env.OMDB_API_KEY ??
+  process.env.omdbApiKey;
 
-if (!config.omdbApiKey) {
-  console.warn('WARNING: OMDB_API_KEY is not set in .env. Set OMDB_API_KEY to use the OMDB API.');
+if (!OMDB_API_KEY) {
+  console.warn('[omdbService] OMDB API key not found. Set OMDB_API_KEY in .env');
 }
 
+async function fetchOmdb(params) {
+  if (!OMDB_API_KEY) throw new Error('OMDB_API_KEY not set');
+  const url = `https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&${params}`;
+  const res = await fetch(url);
+  const json = await res.json();
+  return json;
+}
+
+/**
+ * Search by title (named export searchByTitle)
+ */
 export async function searchByTitle(title, page = 1) {
-  const cacheKey = 'search:' + title + ':' + page;
-
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-
-  const params = { apikey: config.omdbApiKey, s: title, page: page };
-  const response = await axios.get(OMDB_BASE, { params });
-
-  cache.set(cacheKey, response.data);
-  return response.data;
+  const params = `s=${encodeURIComponent(title)}&page=${Number(page)}`;
+  return fetchOmdb(params);
 }
 
-export async function getById(imdbID) {
-  const cacheKey = 'movie:' + imdbID;
-
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-
-  const params = { apikey: config.omdbApiKey, i: imdbID, plot: 'full' };
-  const response = await axios.get(OMDB_BASE, { params });
-
-  cache.set(cacheKey, response.data);
-  return response.data;
+/**
+ * Get full movie by IMDB id (named export getMovieById)
+ */
+export async function getMovieById(imdbId) {
+  const params = `i=${encodeURIComponent(imdbId)}&plot=full`;
+  return fetchOmdb(params);
 }
+
+/**
+ * Provide backwards-compatible alias getById because some routes import that name.
+ */
+export const getById = getMovieById;
+
+/**
+ * Default export (optional) — keep for compatibility if some files import default.
+ */
+export default {
+  searchByTitle,
+  getMovieById,
+  getById
+};
